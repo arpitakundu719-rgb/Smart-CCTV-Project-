@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Watch - Upload Video</title>
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/upload.css') }}">
+</head>
+<body>
+
+<div class="upload-container">
+    <h1>Pixel Watch</h1>
+    <h2>Upload Video Footage</h2>
+    <p>Select a video file for monitoring.</p>
+
+    <div class="upload-box">
+        <input type="file" id="videoInput" accept="video/*">
+
+        <label for="videoInput" class="choose-btn">
+            Choose Video
+        </label>
+
+        <p id="fileName">No video selected</p>
+
+        <video id="videoPreview" controls hidden></video>
+
+        <button id="continueBtn" disabled>
+            Continue to Dashboard
+        </button>
+    </div>
+
+    <a class="back-link" href="/">Back to Source Selection</a>
+</div>
+
+<script>
+const videoInput = document.getElementById("videoInput");
+const videoPreview = document.getElementById("videoPreview");
+const fileName = document.getElementById("fileName");
+const continueBtn = document.getElementById("continueBtn");
+
+let selectedVideo = null;
+
+videoInput.addEventListener("change", function () {
+    const file = this.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    if (!file.type.startsWith("video/")) {
+        alert("Please select a valid video file.");
+        this.value = "";
+        return;
+    }
+
+    selectedVideo = file;
+    fileName.textContent = file.name;
+
+    videoPreview.src = URL.createObjectURL(file);
+    videoPreview.hidden = false;
+
+    continueBtn.disabled = false;
+});
+
+continueBtn.addEventListener("click", async function () {
+    if (!selectedVideo) return;
+
+    const formData = new FormData();
+    formData.append("video", selectedVideo);
+
+    try {
+        const response = await fetch("/upload_video", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            window.location.href = "/dashboard";
+        } else {
+            alert(result.message || "Upload failed.");
+        }
+    } catch (error) {
+        alert("Unable to upload video. Please try again.");
+    }
+});
+</script>
+
+</body>
+</html>

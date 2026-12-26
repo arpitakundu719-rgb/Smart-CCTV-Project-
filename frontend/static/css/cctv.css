@@ -1,0 +1,82 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: #101827;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cctv-container {
+    width: 90%;
+    max-width: 650px;
+    text-align: center;
+}
+
+h1 {
+    color: #38bdf8;
+    font-size: 36px;
+    margin-bottom: 25px;
+}
+
+h2 {
+    margin-bottom: 12px;
+}
+
+.cctv-container > p {
+    color: #cbd5e1;
+    margin-bottom: 30px;
+}
+
+.cctv-card {
+    background: #1e293b;
+    padding: 35px;
+    border-radius: 14px;
+    border: 1px solid #334155;
+    text-align: left;
+}
+
+label {
+    display: block;
+    margin-bottom: 10px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border-radius: 7px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: white;
+    margin-bottom: 20px;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    background: #0284c7;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+#status {
+    margin-top: 15px;
+    color: #38bdf8;
+}
+
+a {
+    display: inline-block;
+    margin-top: 25px;
+    color: #38bdf8;
+    text-decoration: none;
+}

@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Watch - Select Source</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/source.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Pixel Watch</h1>
+        <h2>Select Monitoring Source</h2>
+        <p>Choose how you want to monitor your surroundings.</p>
+
+        <div class="source-options">
+
+            <div class="source-card">
+                <svg class="source-icon camera-icon" viewBox="0 0 64 64"
+                     aria-hidden="true">
+                    <rect x="10" y="19" width="44" height="32" rx="6"
+                          fill="none" stroke="currentColor" stroke-width="4"/>
+                    <circle cx="32" cy="35" r="10" fill="none"
+                            stroke="currentColor" stroke-width="4"/>
+                    <path d="M20 19l4-7h14l5 7" fill="none"
+                          stroke="currentColor" stroke-width="4"
+                          stroke-linejoin="round"/>
+                </svg>
+                <h3>Camera</h3>
+                <p>Monitor through your computer camera in the dashboard.</p>
+                <a href="/dashboard?source=camera">Open Dashboard</a>
+            </div>
+
+            <div class="source-card">
+                <svg class="source-icon video-icon" viewBox="0 0 64 64"
+                     aria-hidden="true">
+                    <rect x="10" y="11" width="44" height="42" rx="4"
+                          fill="none" stroke="currentColor" stroke-width="4"/>
+                    <path d="M19 11v42M45 11v42M10 22h9M10 42h9M45 22h9M45 42h9"
+                          fill="none" stroke="currentColor" stroke-width="4"/>
+                    <path d="M28 24l13 8-13 8z" fill="currentColor"/>
+                </svg>
+                <h3>Video Footage</h3>
+                <p>Upload a recorded video for monitoring.</p>
+                <a href="/upload">Choose Video</a>
+            </div>
+
+            <div class="source-card">
+                <svg class="source-icon cctv-icon" viewBox="0 0 64 64"
+                     aria-hidden="true">
+                    <path d="M9 22l35-10 7 22-35 10z" fill="none"
+                          stroke="currentColor" stroke-width="4"
+                          stroke-linejoin="round"/>
+                    <path d="M17 44l-4 9m15-13l3 13m7-41l5-6M9 22l-5-5"
+                          fill="none" stroke="currentColor" stroke-width="4"
+                          stroke-linecap="round"/>
+                    <circle cx="45" cy="23" r="3" fill="currentColor"/>
+                </svg>
+                <h3>CCTV Footage</h3>
+                <p>Connect an authorized CCTV stream.</p>
+                <a href="/cctv">Connect CCTV</a>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

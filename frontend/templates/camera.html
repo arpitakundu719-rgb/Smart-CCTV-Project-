@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Watch - Camera</title>
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/camera.css') }}">
+</head>
+
+<body>
+
+<div class="camera-container">
+
+    <h1>Pixel Watch</h1>
+    <h2>Live Camera Monitoring</h2>
+
+    <p>AI-powered human and object detection</p>
+
+    <div class="camera-grid">
+
+        <div class="camera-panel">
+            <h3>Original Camera</h3>
+            <video id="cameraPreview" autoplay playsinline muted></video>
+        </div>
+
+        <div class="camera-panel">
+            <h3>YOLO Detection Output</h3>
+            <img id="processedFeed" alt="Processed detection output">
+        </div>
+
+    </div>
+
+    <div class="controls">
+        <button id="startCamera">Start Detection</button>
+        <button id="stopCamera">Stop Detection</button>
+    </div>
+
+    <p id="status">Camera stopped</p>
+
+    <a href="/">Back to Source Selection</a>
+
+</div>
+
+<script>
+
+const preview = document.getElementById("cameraPreview");
+const processedFeed = document.getElementById("processedFeed");
+
+const startButton = document.getElementById("startCamera");
+const stopButton = document.getElementById("stopCamera");
+
+const statusText = document.getElementById("status");
+
+let cameraStream = null;
+let sendingFrames = false;
+
+const canvas = document.createElement("canvas");
+const context = canvas.getContext("2d");
+
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+
+startButton.addEventListener("click", async () => {
+
+    if (cameraStream) return;
+
+    try {
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+        });
+
+        preview.srcObject = cameraStream;
+
+        await preview.play();
+
+        const sourceResponse = await fetch("/connect_source", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ source: "camera" })
+        });
+
+        const sourceResult = await sourceResponse.json();
+
+        if (!sourceResponse.ok || !sourceResult.success) {
+            throw new Error(sourceResult.message || "Could not select camera");
+        }
+
+        const response = await fetch("/start_detection", {
+            method: "POST"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Could not start detection");
+        }
+
+        canvas.width = 640;
+        canvas.height = 480;
+
+        // Display processed YOLO output
+        processedFeed.src = "/video_feed";
+
+        sendingFrames = true;
+
+        statusText.textContent = "Detection running";
+
+        sendCameraFrames();
+
+    } catch (error) {
+
+        console.error(error);
+
+        statusText.textContent = "Unable to start detection";
+
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            cameraStream = null;
+        }
+
+        preview.srcObject = null;
+
+        await fetch("/stop_detection", {
+            method: "POST"
+        });
+
+    }
+
+});
+
+
+async function sendCameraFrames() {
+
+    while (sendingFrames && cameraStream) {
+
+        if (preview.readyState >= 2) {
+
+            context.drawImage(
+                preview,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            const blob = await new Promise(resolve => {
+                canvas.toBlob(resolve, "image/jpeg", 0.8);
+            });
+
+            if (!sendingFrames || !blob) break;
+
+            const formData = new FormData();
+
+            formData.append("frame", blob, "frame.jpg");
+
+            try {
+
+                const response = await fetch("/process_camera_frame", {
+                    method: "POST",
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    console.error("Frame submission failed");
+                }
+
+            } catch (error) {
+
+                console.error("Camera frame error:", error);
+                break;
+
+            }
+
+        }
+
+        await delay(100);
+    }
+
+}
+
+
+stopButton.addEventListener("click", stopCamera);
+
+
+async function stopCamera() {
+
+    sendingFrames = false;
+
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(track => track.stop());
+
+        cameraStream = null;
+    }
+
+    preview.srcObject = null;
+
+    processedFeed.src = "";
+
+    await fetch("/stop_detection", {
+        method: "POST"
+    });
+
+    statusText.textContent = "Camera stopped";
+}
+
+</script>
+
+</body>
+</html>
